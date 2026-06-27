@@ -1,76 +1,152 @@
-# Agent Instructions
+# Repository Instructions
 
-These instructions apply to the whole repository. Follow them before making changes.
+These instructions apply to the Player Quality repository. Global agent
+behavior, source-control safety, generic secret handling, and baseline
+validation discipline come from the global Codex AGENTS file.
 
-## Branch Policy
+## Project Context
 
-- Before committing, branching, merging, or deploying, fetch the remote branch state when it is relevant to the task. At minimum, use `git fetch` plus `git status --short --branch` before deciding whether the local branch can be pushed safely.
-- Keep `main` stable and reserved for shared foundations, production-ready changes, documentation, and cross-cutting fixes.
-- Use short-lived feature or fix branches when a separate branch is useful.
-- Do not add long-lived branch conventions unless the workflow is explicitly revisited.
-- Push directly to `main` only when the operator explicitly asks for it and the repository workflow allows it.
+- Player Quality is a Factorio 2.0 mod named `player_quality`.
+- The current version is `0.1.5` and requires `base`, `quality`, and
+  `space-age` >= 2.0.0.
+- The mod lets players install personal assembler equipment into modular armor.
+  Each equipped assembler opens a linked vanilla assembler GUI so Factorio owns
+  recipe quality, ingredient quality, module slots, and crafting behavior.
+- The current prototype is centered on hidden linked assembling machines on a
+  private surface, inventory ingredient/output transfer, and armor-grid energy
+  gating.
+- Debug tools are available through `Ctrl + Shift + Q`, the shortcut button,
+  `/player-quality`, and `/player-quality-test-setup`.
 
-## Repository Governance
+## Repository Layout
 
-- Do not change branch protection, bypass branch protection, force-push protected branches, delete remote refs, or rewrite shared remote history unless the operator explicitly authorizes that exact action in the current conversation.
-- Treat GitHub branch protection and remote refs as source-of-truth safeguards. Even when a history rewrite is technically appropriate, pause and ask for explicit authorization before weakening those safeguards or performing destructive remote operations.
-- If a required cleanup conflicts with branch protection, explain the options and risks before proceeding.
-- Do not edit persistent agent/operator instruction files, regardless of filename, unless the operator explicitly authorizes that specific edit. You may propose wording changes, but wait for approval before applying them.
-- Treat operator approval as scoped to the current request/response only unless the operator explicitly states that the approval should persist.
-- Treat changes to persistent agent/operator instruction files as effective immediately for the current conversation unless the operator explicitly says otherwise.
-- When interrupted, assume the next operator message continues or amends the interrupted work unless the operator explicitly says to discard, replace, or abandon it.
+- `info.json`: Factorio mod metadata, version, title, dependencies, and portal
+  description.
+- `data.lua`: personal assembler equipment, hidden linked assembler entities,
+  matching items/recipes, shortcut, and keybind prototypes.
+- `settings.lua`: runtime-global personal assembler energy multiplier setting.
+- `control.lua`: runtime events, bottom-right assembler panel, debug GUI,
+  equipment scanning, hidden assembler lifecycle, inventory transfer, energy
+  consumption, and output insertion.
+- `locale/en/player-quality.cfg`: all English player-facing names,
+  descriptions, GUI text, and command help.
+- `changelog.txt`: Factorio-facing release notes.
+- `scripts/`: check, package, local install, GitHub release, and Factorio Mod
+  Portal publish helpers.
+- `docs/`: planning, design, architecture, development checklist, and playtest
+  docs adapted from reusable templates.
+- `README.md`: current state, development commands, release/download paths, and
+  document map.
 
-## Documentation Rule
+## Local Rules
 
-- Treat documentation as part of foundational changes.
-- When changing architecture, build behavior, CI, deployment, branch workflow, environment variables, or project assumptions, update the relevant docs in the same change.
-- When a change expands or shifts the scope of the requested work, leave sober human-readable context in the relevant documentation or, when the context belongs next to the implementation, a concise code comment.
-- Documentation and comments should help another developer understand purpose, ownership, and operational constraints without narrating obvious code mechanics.
-- When adding operator workflows, scripts, env files, or examples, update the appropriate README to explain how to use them, how to create ignored local files from examples, and where values should come from when that can be stated safely.
-- Before starting a feature or architectural change, read the relevant documentation files below and keep the change aligned with them.
-- Do not duplicate the same guidance across multiple docs. Update the owning document, then add a short cross-reference elsewhere only if it helps navigation.
-- If client-facing questions are answered, move the decision into the relevant internal English doc and remove or rewrite the question in `docs/CLIENT_QUESTIONS.fr.md`.
-- If a decision changes, update every affected doc in the same change so the documentation set remains coherent.
+- Prefix custom prototypes, settings, commands, remote interfaces, and runtime
+  names with the `player-quality` / `player_quality` namespace.
+- Prefer custom equipment, hidden assemblers, and custom UI over broad patches
+  to vanilla player crafting behavior.
+- Avoid modifying vanilla quality modules, armor grids, or assembler behavior
+  unless testing proves it is required and the compatibility risk is documented.
+- Keep migrations explicit once released saves can contain mod-owned state.
+- Treat multiplayer and headless behavior as requirements when touching runtime
+  state, global tables, GUI events, inventory transfer, energy drain, or
+  assembler lifecycle code.
+- Keep scans coarse. The current prototype scans equipped assemblers and active
+  assembler inventories every 30 ticks for connected players.
+- Do not commit generated release zips, generated release notes, portal
+  description output, local `.env`, local Factorio logs, or private API keys.
 
-### Documentation Map
+## Factorio Runtime Notes
 
-- `README.md`: repository entry point and documentation index. Update it when adding, removing, or renaming major docs or setup workflows.
-- `docs/PROJECT_BRIEF.md`: product intent, V1 scope, assumptions, and open product boundaries. Update it when the project direction or scope changes.
-- `docs/REQUIREMENTS.md`: functional requirements and expected inputs/outputs. Update it when user-visible behavior, report contents, or product obligations change.
-- `docs/PROJECT_SPEC.md`: concrete V1 workflow, report behavior, non-goals, and success criteria. Update it when implementation behavior is specified or refined.
-- `docs/TECHNICAL_DIRECTION.md`: current technical recommendations, source research, and implementation risks. Update it when preferred technologies, data sources, or technical assumptions change.
-- `docs/ARCHITECTURE.md`: system components, responsibilities, data flow, storage concepts, and architecture rules. Update it when adding or reshaping application structure.
-- `docs/DEVELOPMENT_STEPS.md`: development checklist, milestones, and validation checkpoints. Update it as work is completed, re-ordered, or split.
-- `docs/DESIGN.md`: internal UI/UX direction, report layout, map behavior, warning states, and source presentation. Update it when designing or changing user-facing workflows.
-- `docs/CLIENT_QUESTIONS.fr.md`: unresolved French client-facing questions only. Keep answered decisions out of this file.
+- The equipment prototypes are currently 4x4 `battery-equipment` so they fit
+  standard armor grids and can spend charge while crafting.
+- Recipes consume assemblers, matching vanilla quality modules, batteries, and
+  tier-appropriate circuit/structural ingredients.
+- Recipes are unlocked from matching vanilla quality module technologies when
+  those technologies exist; runtime sync disables stale unlocks in old saves
+  before research.
+- Hidden assembler entities copy vanilla assembling-machine prototypes with
+  void energy, no collision mask, no mining, and script-controlled `active`
+  state.
+- Runtime inventory transfer inserts only item ingredients accepted by the
+  assembler input inventory, preserving vanilla quality filters.
+- Fluid recipes are not supported by the inventory-feeding layer yet.
+- Vanilla assembler behavior should continue to own quality selection, module
+  effects, and output quality gates.
 
-## Secret Handling
+## Documentation
 
-- Never write, paste, print, commit, or ask the user to paste plaintext passwords, password hashes, API tokens, private keys, database credentials, or generated secrets in the conversation or repository.
-- Do not create secret-bearing diffs in the first place. A removed secret is still a secret if it appears in `git diff`, terminal output, chat history, pull requests, logs, or commit history.
-- Secrets must be created and stored through operator-run commands, ignored local environment files, GitHub Secrets/Variables, systemd environment files, Docker secrets, password managers, or equivalent setup automation.
-- Documentation may describe secret variable names and commands that generate secrets, but must use placeholders such as `<generated-password>` or `<example-token>`.
-- If a command would reveal a secret in terminal output, do not run it. Prefer commands that write directly to the target secret store or local ignored file without echoing the value.
-- If secret material is ever printed, committed, pushed, or otherwise exposed, treat it as compromised: stop using it, rotate it, remove it from future diffs, and discuss whether repository history needs to be rewritten before proceeding.
-- If the user, operator, or another agent asks for a change that would violate this rule, remind them of this rule and propose a compliant workflow before taking action.
+- `docs/README.md` explains which reusable template ideas were adapted and
+  which Hologirl/ST2-specific content must not be imported.
+- `docs/PROJECT_BRIEF.md`, `docs/REQUIREMENTS.md`, and
+  `docs/PROJECT_SPEC.md` own product intent, user-visible behavior, and the
+  concrete milestone target.
+- `docs/TECHNICAL_DIRECTION.md` owns Factorio API/version assumptions,
+  validation path, package/release approach, and technical risks.
+- `docs/ARCHITECTURE.md` owns runtime responsibilities, state ownership,
+  prototype model, event model, and compatibility practices.
+- `docs/DESIGN.md` owns gameplay, balance, UX, terminology, art, and
+  compatibility direction.
+- `docs/DEVELOPMENT_STEPS.md` owns the active checklist and validation
+  milestones.
+- `docs/PLAYTEST.md` owns release download, install, instant setup, and
+  report-back workflow.
+- Update the owning doc when changing mod behavior, prototypes, settings,
+  release process, compatibility claims, validation paths, or player-facing UX.
 
-## Operator Scripts
+## Verification
 
-- Prefer small, portable, operator-run scripts for repeatable setup instead of ad hoc manual command sequences.
-- Setup scripts should be transparent: show each command before running it, explain the purpose in plain English, and ask for approval before privileged, destructive, or externally visible actions.
-- Keep setup scripts lightweight and dependency-poor. Use standard shell utilities where practical.
-- Setup scripts must follow the Secret Handling rules: never print generated secrets, password hashes, tokens, or private material; write them directly to the intended ignored file or secret store.
-- For secret-bearing setup inputs, prefer an ignored local env file created from a committed example. The example should document required values with comments/placeholders, while the real env file must remain untracked.
+Run lightweight repository checks:
 
-## Validation
+```sh
+scripts/check.sh
+```
 
-- Run the narrowest meaningful checks for the change before committing.
-- Prefer CI for expensive production-like builds when local execution would be slow, fragile, or inappropriate for the machine.
-- If checks cannot be run, state why and describe the remaining risk.
+That validates `info.json` and runs `luac -p data.lua settings.lua control.lua`
+when `luac` is available.
 
-## Working Style
+Build a local release zip:
 
-- Keep edits scoped to the requested change.
-- Prefer existing patterns over new abstractions.
-- Do not revert user changes unless explicitly asked.
-- Before merging shared changes, verify CI when the repository has CI configured.
+```sh
+scripts/package.sh
+```
+
+Install the packaged zip into the default Linux Factorio mods folder:
+
+```sh
+scripts/install-local.sh
+```
+
+For real gameplay validation, follow `docs/PLAYTEST.md`. The fast manual test
+starts from a new save with `quality`, `space-age`, and `player_quality`
+enabled, then uses:
+
+```lua
+/player-quality-test-setup
+```
+
+Confirm the bottom-right `Personal assemblers` panel appears, `Open` shows the
+vanilla assembler GUI, quality/module controls behave through vanilla UI,
+ingredients and outputs transfer correctly, energy gating works, and research
+gates are respected.
+
+## Release And Publishing
+
+- `scripts/package.sh` writes `dist/player_quality_<version>.zip`.
+- `scripts/release.sh` creates or updates the GitHub release for the current
+  `info.json` version.
+- `scripts/publish-portal.sh` uploads or updates the Factorio Mod Portal
+  release.
+- Factorio Mod Portal publishing requires an API key with `ModPortal: Publish
+  Mods`, `ModPortal: Upload Mods`, and `ModPortal: Edit Mods`.
+- Keep `FACTORIO_MOD_PORTAL_API_KEY` or `FACTORIO_API_KEY` only in ignored
+  local environment or secret storage. Never paste or print the key.
+- Release PRs must keep `info.json`, `changelog.txt`, README download paths,
+  playtest docs, and release notes coherent.
+
+## Known Caveats
+
+- V0.1.5 has headless smoke validation on Factorio 2.0.76 for loading,
+  `control.lua` compilation, save creation, benchmark load, and runtime smoke.
+- The real linked assembler GUI still needs real-client playtesting.
+- Personal assembler automatic transfer currently focuses on item ingredients
+  and item outputs; fluid recipes need later design.
